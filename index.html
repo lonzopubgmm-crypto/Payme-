@@ -1465,7 +1465,7 @@
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
-          <span>Do‘kon</span>
+          <span>Savatcha</span>
         </button>
         <button class="bnpl-subtab" data-bnpl-mode="texnika">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1778,7 +1778,7 @@
         </button>
         <button class="rc-close-pill" id="btn-rc-close">
           <span>✕</span>
-          <span>Yopish</span>
+          <span id="rc-close-label">Yopish</span>
         </button>
         <button class="rc-round-btn" id="btn-rc-fav" aria-label="Saralanganlar">
           <svg id="rc-star-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1968,11 +1968,10 @@
         const titleLower = (tx.title || "").toLowerCase();
 
         if (t === "dokon") {
-          return `<svg viewBox="0 0 64 64" width="38" height="38">
-            <rect x="11" y="11" width="17" height="17" rx="4" fill="#FFFFFF"/>
-            <rect x="35" y="13" width="15" height="15" rx="4" fill="#FFFFFF"/>
-            <rect x="11" y="35" width="17" height="17" rx="4" fill="#FFFFFF"/>
-            <rect x="35" y="35" width="17" height="17" rx="4" fill="#FFFFFF"/>
+          return `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>`;
         }
         if (t === "texnika") {
@@ -2156,7 +2155,7 @@
         const isUzTel = (typeLower === "uzmobile" || typeLower === "uztelecom" || String(tx.title || "").toLowerCase().includes("uzmobile") || String(tx.title || "").toLowerCase().includes("uztelecom"));
         logoBox.innerHTML = isUzTel ? `<img src="${UZTELECOM_LOGO_DATA_URI}" alt="UZTELECOM" style="width:100%;height:100%;object-fit:contain;border-radius:14px;background:#FFFFFF;" />` : getReceiptLogoMarkup(tx);
         if (isDokon) {
-          logoBox.style.background = "#A594BD";
+          logoBox.style.background = "#2C2F36";
         } else if (isTexnika) {
           logoBox.style.background = "#8A9BB0";
         } else if (isRahmat) {
@@ -2165,7 +2164,9 @@
           logoBox.style.background = "#FFFFFF";
         }
 
-        if (isNamedMerchant) {
+        if (isDokon) {
+          document.getElementById("rc-headline").innerHTML = `Вы оплатили<br>${fmt(tx.amount)} сум.<br>за ${tx.title.toUpperCase()}`;
+        } else if (isNamedMerchant) {
           document.getElementById("rc-headline").innerHTML = `${tx.title.toUpperCase()}<br>uchun<br>${fmt(tx.amount)} so‘m<br>to‘lov qildingiz...`;
         } else {
           document.getElementById("rc-headline").innerHTML = `${tx.title} uchun<br>${fmt(tx.amount)} so‘m<br>to‘lov qildingiz...`;
@@ -2177,7 +2178,14 @@
         const leftStamp = document.getElementById("btn-rc-stamp-left");
         const favBtn = document.getElementById("btn-rc-fav");
 
-        if (isNamedMerchant) {
+        if (isDokon) {
+          subEl.textContent = "с отсрочкой";
+          subEl.style.color = "#1E6D66";
+          cbRow.style.display = "none";
+          leftStamp.style.display = "none";
+          stampsRow.classList.add("single-stamp");
+          favBtn.style.display = "none";
+        } else if (isNamedMerchant) {
           subEl.textContent = "Keyinroq to‘lov bilan";
           subEl.style.color = "#1E6D66";
           cbRow.style.display = "flex";
@@ -2202,7 +2210,7 @@
 
         const cb = Math.floor(tx.amount * 0.01);
         document.getElementById("rc-cashback").innerHTML = `+${fmt(cb)} <span class="n-badge" style="background:#0B1416;color:#fff;">N</span>`;
-        document.getElementById("rc-category").textContent = tx.cat || (isTexnika ? "Texnika" : (isDokon ? "Xizmatlar" : "Internet"));
+        document.getElementById("rc-category").textContent = isDokon ? "Магазин / Savatcha" : (tx.cat || (isTexnika ? "Texnika" : "Internet"));
 
         const drawer = document.getElementById("rc-details-drawer");
         drawer.classList.remove("open");
@@ -2214,6 +2222,7 @@
           Tranzaksiya ID: #${Math.floor(100000000 + Math.random() * 900000000)}<br>
           Holati: <strong>To‘landi ✓</strong>
         `;
+        document.getElementById("rc-close-label").textContent = isDokon ? "Закрыть" : "Yopish";
         document.getElementById("receipt-screen").classList.add("open");
       }
 
@@ -2452,11 +2461,11 @@
         const fullName = (document.getElementById("inp-dokon-name").value.trim() || "JALILOV ULUG‘BEK QAHRAMON O‘G‘LI").toUpperCase();
         processPayment({
           title: fullName,
-          cat: "Xizmatlar",
+          cat: "Магазин / Savatcha",
           amount: document.getElementById("inp-dokon-sum").value,
           logoType: "dokon",
-          short: "❖",
-          bg: "#A594BD",
+          short: "🛍",
+          bg: "#2C2F36",
           fg: "#FFFFFF",
           isBnpl: true,
           acc: "ID 30482910"

@@ -1,24 +1,20 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Keyinroq to'lang" />
-  <title>Payme — Keyinroq to'lang</title>
+  <meta name="apple-mobile-web-app-title" content="Payme Check" />
+  <title>Чек оплаты — Savatcha</title>
   <style>
     :root {
-      --bg: #0f1315;
-      --surface: #171c1f;
-      --surface-2: #1f2529;
-      --border: #283035;
-      --accent: #00c4b4;
-      --accent-soft: rgba(0, 196, 180, 0.14);
-      --text: #ffffff;
-      --muted: #8b969e;
-      --success: #00d285;
-      --danger: #ff4d4f;
+      --bg-top: #26c6da;
+      --bg-mid: #1fd1b8;
+      --bg-bot: #26d09c;
+      --text: #0f171a;
+      --muted: #1b3838;
+      --line: rgba(15, 23, 26, 0.22);
     }
 
     * {
@@ -30,654 +26,270 @@
     }
 
     body {
-      background: #080a0b;
-      color: var(--text);
+      background: #0a0d0f;
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
 
-    .app {
+    .receipt-page {
       width: 100%;
       max-width: 430px;
       min-height: 100vh;
-      background: var(--bg);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--text);
+      padding: 20px 20px 110px;
       position: relative;
-      padding: 16px 16px 32px;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
-    /* Top Header */
-    .top-bar {
+    .top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 24px;
     }
-    .circle-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .top-title {
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-    .limit-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* Limit Card */
-    .limit-card {
-      background: linear-gradient(135deg, #102a29 0%, #152122 100%);
-      border: 1px solid #1e4240;
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .limit-card .label {
-      color: #a4b7b5;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-    .limit-card .amount {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 10px;
-    }
-    .limit-card .meta {
-      font-size: 13px;
-      color: #a4b7b5;
-    }
-    .limit-card .meta b {
-      color: var(--success);
-    }
-
-    /* Chips Grid (Payment Methods) */
-    .chips-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 18px;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 13px;
-      padding: 10px 13px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .chip.active {
-      border-color: var(--accent);
-      background: rgba(0, 196, 180, 0.1);
-      color: #c8fff9;
-    }
-    .chip-ico {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      flex-shrink: 0;
-    }
-
-    /* Preview & Form Card */
-    .form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .preview-box {
-      background: #0d1012;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .preview-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-      font-weight: 800;
-      font-size: 14px;
-      line-height: 1;
-      text-align: center;
-    }
-    .preview-name {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.25;
-      text-transform: uppercase;
-      letter-spacing: 0.2px;
-      margin-bottom: 6px;
-    }
-    .preview-addr {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .input {
-      width: 100%;
-      background: #0d1012;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 13px 14px;
-      color: var(--text);
+    .date-text {
       font-size: 16px;
-      font-weight: 600;
-      outline: none;
-    }
-    .input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #031514;
-      border: none;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-primary:active {
-      opacity: 0.9;
-    }
-
-    /* FULLSCREEN "JOYLARDA TO'LOV" (SAVATCHA) OVERLAY */
-    .savatcha-screen {
-      position: fixed;
-      inset: 0;
-      background: #101214;
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 20px 30px;
-      max-width: 430px;
-      margin: 0 auto;
-    }
-    .savatcha-screen.open {
-      display: flex;
-    }
-    .sv-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 36px;
-    }
-    .sv-top span {
-      font-size: 16px;
-      color: #aeb6bc;
       font-weight: 500;
+      color: #0e2426;
     }
-    .sv-close {
+    .link-btn {
       background: none;
       border: none;
-      color: #d8dee3;
-      font-size: 28px;
-      line-height: 1;
+      color: #0e2426;
       cursor: pointer;
-      padding: 4px;
-    }
-    .sv-bag {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      background: #23282c;
-      display: grid;
-      place-items: center;
-      margin-bottom: 28px;
-    }
-    .sv-name {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.2;
-      text-transform: uppercase;
-      margin-bottom: 28px;
-      letter-spacing: 0.1px;
-    }
-    .sv-label {
-      font-size: 15px;
-      color: #8f989f;
-      margin-bottom: 6px;
-    }
-    .sv-amount-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 2.5px solid #00c4b4;
-      color: #ffffff;
-      font-size: 30px;
-      font-weight: 700;
-      padding: 6px 0 10px;
-      outline: none;
-      margin-bottom: 28px;
-    }
-    .sv-amount-input::placeholder {
-      color: #5c656c;
-    }
-    .sv-addr {
-      font-size: 18px;
-      font-weight: 600;
-      color: #ffffff;
-      line-height: 1.35;
-    }
-    .sv-footer {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .sv-next-btn {
-      width: 78px;
-      height: 52px;
-      border-radius: 999px;
-      background: #272d32;
-      border: none;
-      color: #6f7880;
-      font-size: 26px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .sv-next-btn.ready {
-      background: var(--accent);
-      color: #031514;
+      padding: 6px;
+      border-radius: 10px;
     }
 
-    /* Receipt Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal {
-      width: 100%;
-      max-width: 380px;
-      background: #151a1d;
-      border: 1px solid var(--border);
+    /* Savatcha Badge (exact dark rounded square + white shopping bag) */
+    .savatcha-badge {
+      width: 74px;
+      height: 74px;
       border-radius: 22px;
-      padding: 22px;
-    }
-    .r-head {
-      text-align: center;
-      padding-bottom: 14px;
-      border-bottom: 1px dashed var(--border);
-      margin-bottom: 14px;
-    }
-    .r-check {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: rgba(0, 210, 133, 0.15);
-      color: var(--success);
-      font-size: 28px;
+      background: #272d34;
+      box-shadow: 0 8px 22px rgba(10, 35, 35, 0.22);
       display: grid;
       place-items: center;
-      margin: 0 auto 10px;
-      font-weight: 800;
+      margin-bottom: 24px;
+      color: #ffffff;
     }
-    .r-row {
+
+    .title-block {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.3px;
+      margin-bottom: 22px;
+      word-break: break-word;
+    }
+
+    .amount-block {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .dots {
+      font-size: 24px;
+      letter-spacing: 3px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    .subtitle {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 26px;
+    }
+
+    .meta-row {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 7px 0;
+    }
+    .meta-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .meta-val {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cashback-n {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #111618;
+      color: #ffffff;
       font-size: 13px;
-    }
-    .r-row span:first-child { color: var(--muted); }
-    .r-row span:last-child { text-align: right; font-weight: 600; }
-    .r-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 17px;
       font-weight: 800;
-      border-top: 1px dashed var(--border);
-      margin-top: 10px;
-      padding-top: 12px;
+      display: inline-grid;
+      place-items: center;
     }
+
+    /* Bottom stamp */
+    .stamp {
+      position: absolute;
+      left: 50%;
+      bottom: -36px;
+      transform: translateX(-50%) rotate(-8deg);
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: #f5efe6;
+      color: #162426;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 18px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Edit Drawer */
+    .edit-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      background: #101518;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .drawer.open { display: flex; }
+    .drawer-box {
+      width: 100%;
+      max-width: 430px;
+      background: #14191d;
+      color: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+    }
+    .drawer-box h3 { font-size: 17px; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #9aa7b2; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      background: #0c1013;
+      border: 1px solid #28323a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+    }
+    .drawer-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-save { background: #1fd1b8; color: #071918; }
+    .btn-close { background: #263038; color: #fff; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Top Header -->
-    <div class="top-bar">
-      <button class="circle-btn" onclick="location.reload()" title="Orqaga">←</button>
-      <div class="top-title">Keyinroq to'lang</div>
-      <div class="limit-pill">700k</div>
-    </div>
-
-    <!-- Limit Card -->
-    <div class="limit-card">
-      <div class="label">Mavjud toza limit</div>
-      <div class="amount" id="limitDisplay">700 000 so'm</div>
-      <div class="meta">Kechikkan to'lov: <b>0 so'm</b> &nbsp; O'zgarmas limit: 700 000</div>
-    </div>
-
-    <!-- Payment Method Chips -->
-    <div class="chips-grid" id="chipsGrid"></div>
-
-    <!-- Form & Preview Card -->
-    <div class="form-card">
-      <div class="preview-box">
-        <div class="preview-logo" id="previewLogo"></div>
-        <div class="preview-name" id="previewName">ESHONQULOV MUHIDDINBEK ABDUKARIM O'G'LI</div>
-        <div class="preview-addr" id="previewAddr"></div>
-      </div>
-
-      <div class="form-group">
-        <label>Ism familiya / Qabul qiluvchi</label>
-        <input type="text" id="inputName" class="input" oninput="syncPreview()" />
-      </div>
-
-      <div class="form-group" id="addrGroup" style="display:none;">
-        <label>Manzil</label>
-        <input type="text" id="inputAddr" class="input" oninput="syncPreview()" />
-      </div>
-
-      <div class="form-group">
-        <label>To'lov summasi (so'm)</label>
-        <input type="number" id="inputAmount" class="input" value="280000" />
-      </div>
-
-      <button class="btn-primary" id="mainActionBtn" onclick="handleMainAction()">To'lash va chek olish</button>
-    </div>
-  </div>
-
-  <!-- FULLSCREEN SAVATCHA ("JOYLARDA TO'LOV") SCREEN -->
-  <div class="savatcha-screen" id="savatchaScreen">
-    <div>
-      <div class="sv-top">
-        <span>Joylarda to'lov</span>
-        <button class="sv-close" onclick="closeSavatcha()">×</button>
-      </div>
-
-      <div class="sv-bag">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <path d="M16 10a4 4 0 0 1-8 0"></path>
+  <div class="receipt-page">
+    <div class="top-row">
+      <div class="date-text" id="rDate">11 декабря 2026, 15:16</div>
+      <button class="link-btn" onclick="copyLink()" title="Скопировать">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
         </svg>
+      </button>
+    </div>
+
+    <!-- Savatcha icon (exact match to 18467.jpg) -->
+    <div class="savatcha-badge" aria-label="Savatcha">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 16V13.5C16 9.35786 19.5817 6 24 6C28.4183 6 32 9.35786 32 13.5V16"></path>
+        <rect x="10" y="16" width="28" height="25" rx="3"></rect>
+      </svg>
+    </div>
+
+    <div class="title-block" id="rTitle">За Джалилова Улугбека ГАХАХОН оглы</div>
+    <div class="amount-block" id="rAmount">вы заплатили 200 000 сум</div>
+    <div class="dots">...</div>
+    <div class="subtitle" id="rSub">С оплатой позже</div>
+
+    <div class="meta-row">
+      <div>
+        <div class="meta-label">Commission</div>
+        <div class="meta-val" id="rComm">0 сум</div>
       </div>
-
-      <div class="sv-name" id="svName">SAFARALIYEV ARSLONBEK MURODULLA O'G'LI</div>
-
-      <div class="sv-label">Pul miqdori</div>
-      <input type="number" id="svAmount" class="sv-amount-input" placeholder="Summani kiriting" oninput="updateSvBtn()" />
-
-      <div class="sv-label">Manzil</div>
-      <div class="sv-addr" id="svAddr">проспект Алишера Навои, 48А,</div>
     </div>
 
-    <div class="sv-footer">
-      <button class="sv-next-btn" id="svNextBtn" onclick="submitSavatcha()">›</button>
+    <div class="meta-row">
+      <div>
+        <div class="meta-label">Keshbek</div>
+        <div class="meta-val"><span id="rCash">+2 000</span> <span class="cashback-n">N</span></div>
+      </div>
+      <div>›</div>
     </div>
+
+    <div class="meta-row">
+      <div>
+        <div class="meta-label">Category</div>
+        <div class="meta-val" id="rCat">Savatcha</div>
+      </div>
+      <div>🏷️</div>
+    </div>
+
+    <div class="stamp">оплатить позже • опла</div>
   </div>
 
-  <!-- RECEIPT MODAL -->
-  <div class="modal-backdrop" id="receiptModal">
-    <div class="modal">
-      <div class="r-head">
-        <div class="r-check">✓</div>
-        <h3 style="font-size:20px;margin-bottom:4px;">To'lov muvaffaqiyatli!</h3>
-        <p style="color:var(--muted);font-size:12px;" id="rDate">23.12.2026 15:14</p>
+  <button class="edit-fab" onclick="openDrawer()">Tahrirlash</button>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-box">
+      <h3>Chek ma'lumotlarini tahrirlash</h3>
+      <div class="field"><label>Sana va vaqt</label><input id="inDate" value="11 декабря 2026, 15:16" /></div>
+      <div class="field"><label>Matn (kim uchun)</label><input id="inTitle" value="За Джалилова Улугбека ГАХАХОН оглы" /></div>
+      <div class="field"><label>Summa</label><input id="inAmount" value="вы заплатили 200 000 сум" /></div>
+      <div class="field"><label>Kategoriya</label><input id="inCat" value="Savatcha" /></div>
+      <div class="drawer-actions">
+        <button class="btn btn-close" onclick="closeDrawer()">Yopish</button>
+        <button class="btn btn-save" onclick="saveDrawer()">Saqlash</button>
       </div>
-      <div class="r-row"><span>To'lov usuli</span><span id="rMethod">-</span></div>
-      <div class="r-row"><span>Qabul qiluvchi</span><span id="rName">-</span></div>
-      <div class="r-row" id="rAddrRow" style="display:none;"><span>Manzil</span><span id="rAddr">-</span></div>
-      <div class="r-row"><span>Chek ID</span><span id="rId">#TX000000</span></div>
-      <div class="r-total"><span>Summa</span><span id="rAmount">0 so'm</span></div>
-      <button class="btn-primary" style="margin-top:16px;" onclick="closeReceipt()">Yopish</button>
     </div>
   </div>
 
   <script>
-    const bagSvgSmall = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`;
-    const bagSvgLarge = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`;
-
-    const methods = [
-      {
-        id: "rahmat",
-        label: "Rahmat",
-        logoBg: "#ff4e1c",
-        logoText: "rah<br>mat",
-        defaultName: "ESHONQULOV MUHIDDINBEK ABDUKARIM O'G'LI",
-        defaultAddr: "",
-        defaultAmount: "280000",
-        icon: `<span class="chip-ico" style="background:#ff4e1c;color:#fff;font-size:8px;line-height:1;">rah<br>mat</span>`
-      },
-      {
-        id: "savatcha",
-        label: "Savatcha",
-        logoBg: "#23282c",
-        logoHtml: bagSvgLarge,
-        defaultName: "SAFARALIYEV ARSLONBEK MURODULLA O'G'LI",
-        defaultAddr: "проспект Алишера Навои, 48А,",
-        defaultAmount: "",
-        icon: `<span class="chip-ico" style="background:#23282c;color:#fff;">${bagSvgSmall}</span>`,
-        isSavatcha: true
-      },
-      {
-        id: "paynet",
-        label: "Paynet",
-        logoBg: "#0066ff",
-        logoText: "P",
-        defaultName: "Paynet xizmati",
-        defaultAddr: "",
-        defaultAmount: "50000",
-        icon: `<span class="chip-ico" style="background:#0066ff;color:#fff;">P</span>`
-      },
-      {
-        id: "tezqr",
-        label: "TezQR",
-        logoBg: "#1890ff",
-        logoText: "QR",
-        defaultName: "TezQR savdo nuqtasi",
-        defaultAddr: "",
-        defaultAmount: "100000",
-        icon: `<span class="chip-ico" style="background:#1890ff;color:#fff;font-size:10px;">QR</span>`
-      },
-      {
-        id: "komunal",
-        label: "Komunal",
-        logoBg: "#d48806",
-        logoText: "⚡",
-        defaultName: "Elektr energiyasi",
-        defaultAddr: "",
-        defaultAmount: "75000",
-        icon: `<span class="chip-ico" style="color:#ffd666;font-size:15px;">⚡</span>`
-      },
-      {
-        id: "dokon",
-        label: "Do'kon",
-        logoBg: "#23282c",
-        logoHtml: bagSvgLarge,
-        defaultName: "Do'kon to'lovi",
-        defaultAddr: "",
-        defaultAmount: "120000",
-        icon: `<span class="chip-ico" style="color:#fff;">${bagSvgSmall}</span>`
-      },
-      {
-        id: "texnika",
-        label: "Texnika",
-        logoBg: "#2c343a",
-        logoText: "🎧",
-        defaultName: "Texnika do'koni",
-        defaultAddr: "",
-        defaultAmount: "350000",
-        icon: `<span class="chip-ico" style="font-size:14px;">🎧</span>`
-      },
-      {
-        id: "tbc",
-        label: "TBC BNPL",
-        logoBg: "#00b5d8",
-        logoText: "O",
-        defaultName: "TBC BNPL",
-        defaultAddr: "",
-        defaultAmount: "200000",
-        icon: `<span class="chip-ico" style="color:#00d8ff;font-size:16px;font-weight:900;">O</span>`
-      }
-    ];
-
-    let activeId = "rahmat";
-
-    function fmt(n) {
-      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    function openDrawer() { document.getElementById("drawer").classList.add("open"); }
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+    function saveDrawer() {
+      document.getElementById("rDate").textContent = document.getElementById("inDate").value;
+      document.getElementById("rTitle").textContent = document.getElementById("inTitle").value;
+      document.getElementById("rAmount").textContent = document.getElementById("inAmount").value;
+      document.getElementById("rCat").textContent = document.getElementById("inCat").value;
+      closeDrawer();
     }
-
-    function renderChips() {
-      const grid = document.getElementById("chipsGrid");
-      grid.innerHTML = methods.map(m => `
-        <button class="chip ${m.id === activeId ? "active" : ""}" onclick="selectMethod('${m.id}')">
-          ${m.icon}
-          <span>${m.label}</span>
-        </button>
-      `).join("");
+    function copyLink() {
+      navigator.clipboard?.writeText(location.href).catch(() => {});
+      alert("Havola nusxalandi");
     }
-
-    function selectMethod(id) {
-      activeId = id;
-      const m = methods.find(x => x.id === id);
-      renderChips();
-
-      const logo = document.getElementById("previewLogo");
-      logo.style.background = m.logoBg;
-      logo.innerHTML = m.logoHtml || m.logoText;
-
-      document.getElementById("inputName").value = m.defaultName;
-      document.getElementById("inputAddr").value = m.defaultAddr || "";
-      document.getElementById("inputAmount").value = m.defaultAmount || "";
-      document.getElementById("addrGroup").style.display = m.isSavatcha ? "block" : "none";
-      document.getElementById("mainActionBtn").textContent = m.isSavatcha
-        ? "Joylarda to'lov oynasini ochish"
-        : "To'lash va chek olish";
-
-      syncPreview();
-
-      if (m.isSavatcha) {
-        openSavatcha();
-      }
-    }
-
-    function syncPreview() {
-      document.getElementById("previewName").textContent = document.getElementById("inputName").value || "Qabul qiluvchi";
-      document.getElementById("previewAddr").textContent = document.getElementById("inputAddr").value || "";
-    }
-
-    function handleMainAction() {
-      const m = methods.find(x => x.id === activeId);
-      if (m.isSavatcha) {
-        openSavatcha();
-      } else {
-        const amt = Number(document.getElementById("inputAmount").value) || 0;
-        if (amt <= 0) return alert("Summani kiriting!");
-        showReceipt(m.label, document.getElementById("inputName").value, document.getElementById("inputAddr").value, amt);
-      }
-    }
-
-    function openSavatcha() {
-      document.getElementById("svName").textContent = document.getElementById("inputName").value;
-      document.getElementById("svAddr").textContent = document.getElementById("inputAddr").value;
-      document.getElementById("svAmount").value = document.getElementById("inputAmount").value;
-      updateSvBtn();
-      document.getElementById("savatchaScreen").classList.add("open");
-      setTimeout(() => document.getElementById("svAmount").focus(), 100);
-    }
-
-    function closeSavatcha() {
-      document.getElementById("savatchaScreen").classList.remove("open");
-    }
-
-    function updateSvBtn() {
-      const val = Number(document.getElementById("svAmount").value) || 0;
-      document.getElementById("svNextBtn").classList.toggle("ready", val > 0);
-    }
-
-    function submitSavatcha() {
-      const val = Number(document.getElementById("svAmount").value) || 0;
-      if (val <= 0) return;
-      document.getElementById("inputAmount").value = val;
-      closeSavatcha();
-      showReceipt(
-        "Joylarda to'lov (Savatcha)",
-        document.getElementById("svName").textContent,
-        document.getElementById("svAddr").textContent,
-        val
-      );
-    }
-
-    function nowStr() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function showReceipt(method, name, addr, amount) {
-      document.getElementById("rDate").textContent = nowStr();
-      document.getElementById("rMethod").textContent = method;
-      document.getElementById("rName").textContent = name;
-      document.getElementById("rId").textContent = "#TX" + Math.floor(100000 + Math.random() * 900000);
-      document.getElementById("rAmount").textContent = fmt(amount) + " so'm";
-      if (addr) {
-        document.getElementById("rAddr").textContent = addr;
-        document.getElementById("rAddrRow").style.display = "flex";
-      } else {
-        document.getElementById("rAddrRow").style.display = "none";
-      }
-      document.getElementById("receiptModal").classList.add("open");
-    }
-
-    function closeReceipt() {
-      document.getElementById("receiptModal").classList.remove("open");
-    }
-
-    selectMethod("rahmat");
   </script>
 </body>
 </html>

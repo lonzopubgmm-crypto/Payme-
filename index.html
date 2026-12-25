@@ -1505,6 +1505,93 @@
       transition: transform 0.22s ease;
     }
     .toast-banner.show { transform: translateX(-50%) translateY(0); }
+
+    /* PDF Date Range Modal */
+    .pdf-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pdf-modal-backdrop.open { display: flex; }
+    .pdf-modal-sheet {
+      width: 100%;
+      background: #1C1C20;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 26px;
+      padding: 20px 18px 24px;
+      color: #FFFFFF;
+    }
+    .pdf-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .pdf-modal-title { font-size: 17px; font-weight: 800; }
+    .pdf-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #2A2B31;
+      border: none;
+      color: #FFFFFF;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pdf-presets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pdf-preset-btn {
+      height: 36px;
+      border-radius: 12px;
+      background: #25262B;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #D1D5DB;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pdf-preset-btn.active {
+      background: rgba(51, 212, 198, 0.18);
+      border-color: var(--accent-mint);
+      color: var(--accent-mint);
+    }
+    .pdf-date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pdf-date-inp {
+      width: 100%;
+      height: 44px;
+      background: #121316;
+      border: 1px solid #2D2E35;
+      border-radius: 12px;
+      padding: 0 10px;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      color-scheme: dark;
+      outline: none;
+    }
+    .pdf-count-hint {
+      font-size: 12.5px;
+      color: #9CA3AF;
+      margin-bottom: 14px;
+      text-align: center;
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -2433,6 +2520,37 @@
       </div>
     </div>
 
+    <!-- MONITORING PDF DATE RANGE MODAL -->
+    <div id="pdf-range-modal" class="pdf-modal-backdrop" role="dialog" aria-modal="true" aria-label="Monitoring PDF davrini tanlash">
+      <div class="pdf-modal-sheet">
+        <div class="pdf-modal-header">
+          <div class="pdf-modal-title">PDF hisobot davrini tanlang</div>
+          <button type="button" class="pdf-modal-close" id="btn-pdf-modal-close" aria-label="Yopish">✕</button>
+        </div>
+
+        <div class="pdf-presets-row">
+          <button type="button" class="pdf-preset-btn" data-pdf-preset="today">Bugun</button>
+          <button type="button" class="pdf-preset-btn" data-pdf-preset="month">Shu oy</button>
+          <button type="button" class="pdf-preset-btn active" data-pdf-preset="all">Hozirgacha</button>
+        </div>
+
+        <div class="pdf-date-grid">
+          <div>
+            <label class="field-lbl" for="pdf-from-date">Boshlanish sanasi</label>
+            <input type="date" id="pdf-from-date" class="pdf-date-inp tabular" />
+          </div>
+          <div>
+            <label class="field-lbl" for="pdf-to-date">Tugash sanasi</label>
+            <input type="date" id="pdf-to-date" class="pdf-date-inp tabular" />
+          </div>
+        </div>
+
+        <div class="pdf-count-hint" id="pdf-range-count">Tanlangan davrda: 0 ta tranzaksiya</div>
+
+        <button type="button" class="primary-action-btn" id="btn-pdf-export-confirm">PDF faylni yuklab olish</button>
+      </div>
+    </div>
+
     <!-- TBC RECEIPT SCREEN -->
     <div id="tbc-receipt-screen" class="tbc-receipt-overlay">
       <div>
@@ -2596,6 +2714,43 @@
           }
         ]
       };
+
+      const STORAGE_KEY = "paydemo_state_v1";
+
+      function loadPersistedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            if (typeof saved.balance === "number") state.balance = saved.balance;
+            if (typeof saved.bnplLimit === "number") state.bnplLimit = saved.bnplLimit;
+            if (typeof saved.inTotal === "number") state.inTotal = saved.inTotal;
+            if (typeof saved.outTotal === "number") state.outTotal = saved.outTotal;
+            if (Array.isArray(saved.contacts)) state.contacts = saved.contacts;
+            if (Array.isArray(saved.transactions)) state.transactions = saved.transactions;
+          }
+        } catch (err) {
+          console.warn("localStorage load error:", err);
+        }
+      }
+
+      function savePersistedState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            balance: state.balance,
+            bnplLimit: state.bnplLimit,
+            inTotal: state.inTotal,
+            outTotal: state.outTotal,
+            contacts: state.contacts,
+            transactions: state.transactions
+          }));
+        } catch (err) {
+          console.warn("localStorage save error:", err);
+        }
+      }
+
+      loadPersistedState();
 
       function fmt(num) {
         const parts = String(Math.abs(num)).split(".");
@@ -3133,14 +3288,70 @@
         const kv = String(tx.kvDate || "");
         const m = kv.match(/(\d{2})\/(\d{2})\/(\d{4}),\s*(\d{2}:\d{2}:\d{2})/);
         if (m) {
-          return { date: `${m[1]}-${m[2]}-${m[3]}`, time: m[4] };
+          return {
+            date: `${m[1]}-${m[2]}-${m[3]}`,
+            isoDate: `${m[3]}-${m[2]}-${m[1]}`,
+            time: m[4]
+          };
         }
-        return { date: "24-12-2026", time: (tx.time || "09:00") + ":00" };
+        return { date: "24-12-2026", isoDate: "2026-12-24", time: (tx.time || "09:00") + ":00" };
       }
 
-      function downloadMonitoringPdf() {
+      function getFilteredTransactionsByRange(fromIso, toIso) {
+        return state.transactions.filter((tx) => {
+          const dt = parseTxDateParts(tx);
+          if (fromIso && dt.isoDate < fromIso) return false;
+          if (toIso && dt.isoDate > toIso) return false;
+          return true;
+        });
+      }
+
+      function updatePdfRangeCount() {
+        const fromIso = document.getElementById("pdf-from-date").value;
+        const toIso = document.getElementById("pdf-to-date").value;
+        const list = getFilteredTransactionsByRange(fromIso, toIso);
+        document.getElementById("pdf-range-count").textContent = `Tanlangan davrda: ${list.length} ta tranzaksiya`;
+      }
+
+      function setPdfPreset(preset) {
+        document.querySelectorAll(".pdf-preset-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-pdf-preset") === preset);
+        });
+        const fromEl = document.getElementById("pdf-from-date");
+        const toEl = document.getElementById("pdf-to-date");
+
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+        if (preset === "today") {
+          fromEl.value = todayIso;
+          toEl.value = todayIso;
+        } else if (preset === "month") {
+          fromEl.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+          toEl.value = todayIso;
+        } else {
+          // all up to now
+          const allDates = state.transactions.map((tx) => parseTxDateParts(tx).isoDate).sort();
+          fromEl.value = allDates.length ? allDates[0] : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+          toEl.value = todayIso;
+        }
+        updatePdfRangeCount();
+      }
+
+      function openMonitoringPdfModal() {
+        setPdfPreset("all");
+        document.getElementById("pdf-range-modal").classList.add("open");
+      }
+
+      function downloadMonitoringPdf(fromIso = "", toIso = "") {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           showToast("PDF kutubxonasi yuklanmadi (internet kerak)");
+          return;
+        }
+        const filtered = getFilteredTransactionsByRange(fromIso, toIso);
+        if (!filtered.length) {
+          showToast("Tanlangan davrda to‘lovlar topilmadi");
           return;
         }
         const { jsPDF } = window.jspdf;
@@ -3165,7 +3376,7 @@
           "Terminal"
         ]];
 
-        const rows = state.transactions.map((tx) => {
+        const rows = filtered.map((tx) => {
           const dt = parseTxDateParts(tx);
           const isIn = tx.type === "in";
           const isTransfer = Boolean(tx.isTransfer || (tx.logoType || "").toLowerCase() === "avatar");
@@ -3254,8 +3465,11 @@
           }
         });
 
-        doc.save("20261201_20261224.pdf");
-        showToast("Monitoring PDF saqlandi");
+        const cleanFrom = (fromIso || "boshi").replace(/-/g, "");
+        const cleanTo = (toIso || "hozirgacha").replace(/-/g, "");
+        doc.save(`${cleanFrom}_${cleanTo}.pdf`);
+        document.getElementById("pdf-range-modal").classList.remove("open");
+        showToast(`Monitoring PDF saqlandi (${filtered.length} ta)`);
       }
 
       function openReceipt(tx) {
@@ -3380,6 +3594,7 @@
         };
 
         state.transactions.unshift(tx);
+        savePersistedState();
         renderAll("");
         document.getElementById("page-bnpl").classList.remove("open");
         document.getElementById("page-quick").classList.remove("open");
@@ -3542,6 +3757,7 @@
         const val = Number(document.getElementById("inp-edit-balance").value);
         if (!isNaN(val) && val >= 0) {
           state.balance = val;
+          savePersistedState();
           renderAll("");
           document.getElementById("page-quick").classList.remove("open");
           showToast("Karta balansi yangilandi");
@@ -3552,7 +3768,29 @@
       document.getElementById("btn-bell").onclick = () => showToast("Yangi bildirishnomalar yo‘q");
       document.getElementById("btn-people-pts").onclick = () => showToast("Bonus: 126 ball");
       document.getElementById("btn-mon-people").onclick = () => showToast("Bonus: 126 ball");
-      document.getElementById("btn-mon-download").onclick = () => downloadMonitoringPdf();
+      document.getElementById("btn-mon-download").onclick = () => openMonitoringPdfModal();
+      document.getElementById("btn-pdf-modal-close").onclick = () => document.getElementById("pdf-range-modal").classList.remove("open");
+      document.getElementById("pdf-range-modal").onclick = (e) => {
+        if (e.target.id === "pdf-range-modal") {
+          document.getElementById("pdf-range-modal").classList.remove("open");
+        }
+      };
+      document.querySelectorAll(".pdf-preset-btn").forEach((btn) => {
+        btn.onclick = () => setPdfPreset(btn.getAttribute("data-pdf-preset"));
+      });
+      document.getElementById("pdf-from-date").addEventListener("change", () => {
+        document.querySelectorAll(".pdf-preset-btn").forEach((b) => b.classList.remove("active"));
+        updatePdfRangeCount();
+      });
+      document.getElementById("pdf-to-date").addEventListener("change", () => {
+        document.querySelectorAll(".pdf-preset-btn").forEach((b) => b.classList.remove("active"));
+        updatePdfRangeCount();
+      });
+      document.getElementById("btn-pdf-export-confirm").onclick = () => {
+        const fromIso = document.getElementById("pdf-from-date").value;
+        const toIso = document.getElementById("pdf-to-date").value;
+        downloadMonitoringPdf(fromIso, toIso);
+      };
       document.getElementById("btn-sub-bnpl").onclick = () => openBnpl("tbcbnpl");
       document.getElementById("btn-open-bnpl-home").onclick = () => openBnpl("rahmat");
       document.getElementById("btn-open-bnpl-services").onclick = () => openBnpl("rahmat");
@@ -3568,7 +3806,7 @@
       document.getElementById("btn-analytics").onclick = () => showToast("Dekabr oyi xarajatlari tahlili");
       document.getElementById("btn-close-bnpl").onclick = () => document.getElementById("page-bnpl").classList.remove("open");
       document.getElementById("btn-close-quick").onclick = () => document.getElementById("page-quick").classList.remove("open");
-      document.getElementById("btn-reset-limit").onclick = () => { state.bnplLimit = 700000; renderAll(""); showToast("700 000 so‘m limit faol"); };
+      document.getElementById("btn-reset-limit").onclick = () => { state.bnplLimit = 700000; savePersistedState(); renderAll(""); showToast("700 000 so‘m limit faol"); };
 
       document.getElementById("btn-submit-paynet").onclick = () => {
         processPayment({
